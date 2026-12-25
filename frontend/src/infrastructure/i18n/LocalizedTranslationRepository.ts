@@ -13,6 +13,8 @@ import { embeddedMessagesEn } from './embedded.en';
 import { embeddedMessagesTr } from './embedded.tr';
 import { moderationMessagesEn } from './moderation.en';
 import { moderationMessagesTr } from './moderation.tr';
+import { roomAccessMessagesEn } from './roomAccess.en';
+import { roomAccessMessagesTr } from './roomAccess.tr';
 import { workspaceMessagesEn } from './workspace.en';
 import { workspaceMessagesTr } from './workspace.tr';
 
@@ -20,6 +22,7 @@ const trDictionary: TranslationDictionary = {
   ...commonMessagesTr,
   ...workspaceMessagesTr,
   ...moderationMessagesTr,
+  ...roomAccessMessagesTr,
   ...directCallMessagesTr,
   ...authMessagesTr,
   ...chatMessagesTr,
@@ -30,6 +33,7 @@ const enDictionary: TranslationDictionary = {
   ...commonMessagesEn,
   ...workspaceMessagesEn,
   ...moderationMessagesEn,
+  ...roomAccessMessagesEn,
   ...directCallMessagesEn,
   ...authMessagesEn,
   ...chatMessagesEn,
