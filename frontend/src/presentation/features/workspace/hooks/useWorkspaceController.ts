@@ -1,8 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import { useToast } from 'truncgil-uxigl/core';
 import type { Participant } from '@domain/entities/Participant';
+import type { CreateRoomInput } from '@domain/entities/RoomMember';
+import { useRoomAccessModals } from '@presentation/features/moderation/hooks/useRoomAccessModals';
 import { useRoomModeration } from '@presentation/features/moderation/hooks/useRoomModeration';
 import { useTranslation } from '@presentation/hooks/useTranslation';
+import { APP_ROUTE_HASHES } from '@presentation/routing/appRoutes';
 import { workspaceFixtures } from '../mocks/workspaceFixtures';
 import { resolveRoomLabel } from '../utils/resolveRoomLabel';
 import type { DeviceCategory } from '../workspaceTypes';
@@ -13,16 +16,18 @@ import { useWorkspaceMockState } from './useWorkspaceMockState';
 export function useWorkspaceController() {
   const { t } = useTranslation();
   const { notify } = useToast();
-  const state = useWorkspaceMockState();
-  const { selectDevice, leaveRoom } = state;
+  const roomAccess = useRoomAccessModals();
+  const { rooms, checkRoomAccess, handleCreateRoom: createRoom } = roomAccess;
+  const state = useWorkspaceMockState(rooms);
+  const { selectDevice, selectRoom, leaveRoom } = state;
   const moderation = useRoomModeration();
   const { applyToParticipants, isRoomLocked } = moderation;
   const directCall = useDirectCall();
   const { resetDirectCalls } = directCall;
 
   const activeRoom = useMemo(
-    () => workspaceFixtures.rooms.find((room) => room.id === state.activeRoomId),
-    [state.activeRoomId],
+    () => rooms.find((room) => room.id === state.activeRoomId),
+    [rooms, state.activeRoomId],
   );
 
   const participantsByRoom = useMemo(() => {
@@ -43,18 +48,37 @@ export function useWorkspaceController() {
     : undefined;
 
   const activeRoomKind = activeRoom?.kind ?? null;
+  const activeRoomMembers = roomAccess.getRoomMembers(state.activeRoomId);
   const isCallRoom = activeRoom !== undefined && activeRoom.kind !== 'text';
   const isActiveRoomLocked = isRoomLocked(state.activeRoomId);
   const spotlight = useScreenShareSpotlight(state.screenShares, activeParticipants);
   const isSpotlight = isCallRoom && spotlight.isSpotlight;
 
-  const handleCreateRoom = useCallback(() => {
-    notify({
-      title: t('workspace.toast.newRoomTitle'),
-      description: t('workspace.toast.newRoomMessage'),
-      tone: 'info',
-    });
-  }, [notify, t]);
+  const handleSelectRoom = useCallback(
+    (roomId: string) => {
+      const targetRoom = rooms.find((room) => room.id === roomId);
+      if (targetRoom && !checkRoomAccess(targetRoom)) {
+        const targetLabel = resolveRoomLabel(
+          targetRoom,
+          participantsByRoom,
+          workspaceFixtures.roomNameKeys,
+          t,
+        );
+        window.location.hash = `${APP_ROUTE_HASHES.forbidden}?room=${encodeURIComponent(targetLabel)}`;
+        return;
+      }
+      selectRoom(roomId);
+    },
+    [checkRoomAccess, participantsByRoom, rooms, selectRoom, t],
+  );
+
+  const handleSubmitCreateRoom = useCallback(
+    (input: CreateRoomInput) => {
+      const created = createRoom(input);
+      selectRoom(created.id);
+    },
+    [createRoom, selectRoom],
+  );
 
   const handleSelectDevice = useCallback(
     (category: DeviceCategory, deviceId: string) => {
@@ -84,7 +108,10 @@ export function useWorkspaceController() {
   return {
     state,
     moderation,
+    roomAccess,
     directCall,
+    activeRoom,
+    activeRoomMembers,
     participantsByRoom,
     activeParticipants,
     roomLabel,
@@ -92,7 +119,9 @@ export function useWorkspaceController() {
     isCallRoom,
     isActiveRoomLocked,
     isSpotlight,
-    handleCreateRoom,
+    handleCreateRoom: roomAccess.openCreateRoom,
+    handleSelectRoom,
+    handleSubmitCreateRoom,
     handleSelectDevice,
     handleLeave,
   };

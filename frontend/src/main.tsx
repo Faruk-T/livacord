@@ -19,6 +19,8 @@ import '@presentation/styles/embedded-host.css';
 import '@presentation/styles/embedded-host-header.css';
 import '@presentation/styles/embedded-sdk.css';
 import '@presentation/styles/forbidden-page.css';
+import '@presentation/styles/moderation-modals.css';
+import '@presentation/styles/room-members-modal.css';
 import '@presentation/styles/mobile.css';
 import { WorkspaceProvider } from '@presentation/providers/WorkspaceProvider';
 import { App } from './App';
