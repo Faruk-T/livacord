@@ -7,7 +7,7 @@ Otomatik kontroller `npm test` ile her çalıştırmada tekrarlanır.
 
 1. **Otomatik kurallar** (`feature/ui-verification`, PR #26): ✅ merge edildi
 2. **Bileşen testleri** (`feature/ui-component-tests`): React Testing Library ile form, modal, sahne ve klavye testleri
-3. **Görsel smoke**: Playwright ile 4 kırılım × Dark/Light ekran görüntüleri
+3. **Görsel smoke** (`feature/ui-smoke`): Playwright ile 4 kırılım × Dark/Light ekran testleri
 
 ## Otomatik kontroller
 
@@ -36,6 +36,28 @@ Otomatik kontroller `npm test` ile her çalıştırmada tekrarlanır.
 | `MessageComposer` | Boş taslakta pasif düğmeler, gönderme, sabitleme, uzunluk hatası | `MessageComposer.test.tsx` |
 | Klavye | Giriş formu ve mesaj kutusunda `Tab` sırası | `keyboardNavigation.test.tsx` |
 
+## UI smoke testleri (Playwright)
+
+Çalıştırma: `npx playwright install chromium` (ilk sefer), ardından `npm run test:e2e`.
+Ekran görüntüleri HTML raporuna eklenir: `npx playwright show-report`.
+
+| Kontrol | Kapsam | Test |
+| :--- | :--- | :--- |
+| Yatay taşma yok, sayfa hatası yok, tema doğru uygulanıyor | Login, Register, Workspace × Dark/Light × 1440 / 1280 / 768 / 390 px (24 test) | `tests/e2e/screens.spec.ts` |
+| Dil değişimi, yenilemeden sonra kalıcılık, EN metinlerin mobilde taşmaması | Login, Register, Workspace | `tests/e2e/preferences.spec.ts` |
+| Tema değişimi ve yenilemeden sonra kalıcılık | Login | `tests/e2e/preferences.spec.ts` |
+
+## Mockup karşılaştırması (manuel)
+
+| Ekran | Mockup | Sonuç |
+| :--- | :--- | :--- |
+| Login (Dark/Light) | `01-login-standalone*.jpg` | ✅ Yerleşim, maskot, özellik kartları, form ve sağlayıcı butonları uyumlu. Metinler mentor review'u ile güncellendi. |
+| Register (Dark/Light) | Login ile aynı görsel dil | ✅ Aynı kart yapısı, şifre gücü göstergesi |
+| Ana çalışma alanı + Chat Drawer | `02-workspace-screenshare-stage*.jpg` | ✅ Sol oda menüsü, ekran paylaşım sahnesi, katılımcı şeridi, sabitlenmiş not ve mesajlar uyumlu |
+| 2×3 Grid, P2P, Moderasyon | `03-voice-grid-p2p-moderation*.jpg` | ✅ 2×3 ızgara, 1-1 çağrı modalı ve moderasyon menüsü mevcut. M1'de kamera yerine avatar gösteriliyor. |
+| Embedded Host Kabuğu | `04-embedded-host-mode*.jpg` | ⏳ PR #27 bekleniyor |
+| RBAC Modalları & 403 | `05-rbac-modals-and-403*.jpg` | ⏳ PR #23 bekleniyor |
+
 ## Bulunan ve düzeltilen sorunlar
 
 - **Soluk metin kontrastı:** `--lc-text-muted` Dark temada kenar çubuğu ve kart yüzeylerinde 3.8–4.4:1,
@@ -45,4 +67,4 @@ Otomatik kontroller `npm test` ile her çalıştırmada tekrarlanır.
 ## Bekleyenler
 
 - RBAC modalları ve 403 sayfası (PR #23) ile embedded mod (PR #27) merge edildikten sonra bu
-  ekranların bileşen testleri ve 3. PR'daki Playwright ekran görüntüleri eklenecek.
+  iki ekran `screens.spec.ts` içindeki `SCREENS` listesine eklenip mockup 04 ve 05 ile karşılaştırılacak.
