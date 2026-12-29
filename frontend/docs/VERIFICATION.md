@@ -43,7 +43,7 @@ Ekran görüntüleri HTML raporuna eklenir: `npx playwright show-report`.
 
 | Kontrol | Kapsam | Test |
 | :--- | :--- | :--- |
-| Yatay taşma yok, sayfa hatası yok, tema doğru uygulanıyor | Login, Register, Workspace × Dark/Light × 1440 / 1280 / 768 / 390 px (24 test) | `tests/e2e/screens.spec.ts` |
+| Yatay taşma yok, sayfa hatası yok, tema doğru uygulanıyor | Login, Register, Workspace, Embedded × Dark/Light × 1440 / 1280 / 768 / 390 px (32 test) | `tests/e2e/screens.spec.ts` |
 | Dil değişimi, yenilemeden sonra kalıcılık, EN metinlerin mobilde taşmaması | Login, Register, Workspace | `tests/e2e/preferences.spec.ts` |
 | Tema değişimi ve yenilemeden sonra kalıcılık | Login | `tests/e2e/preferences.spec.ts` |
 
@@ -55,7 +55,7 @@ Ekran görüntüleri HTML raporuna eklenir: `npx playwright show-report`.
 | Register (Dark/Light) | Login ile aynı görsel dil | ✅ Aynı kart yapısı, şifre gücü göstergesi |
 | Ana çalışma alanı + Chat Drawer | `02-workspace-screenshare-stage*.jpg` | ✅ Sol oda menüsü, ekran paylaşım sahnesi, katılımcı şeridi, sabitlenmiş not ve mesajlar uyumlu |
 | 2×3 Grid, P2P, Moderasyon | `03-voice-grid-p2p-moderation*.jpg` | ✅ 2×3 ızgara, 1-1 çağrı modalı ve moderasyon menüsü mevcut. M1'de kamera yerine avatar gösteriliyor. |
-| Embedded Host Kabuğu | `04-embedded-host-mode*.jpg` | ⏳ PR #27 bekleniyor |
+| Embedded Host Kabuğu | `04-embedded-host-mode*.jpg` | ✅ Host portal kenar çubuğu, üst bar, RBAC rozeti ve gömülü çalışma alanı uyumlu (8 Playwright testi) |
 | RBAC Modalları & 403 | `05-rbac-modals-and-403*.jpg` | ⏳ PR #23 bekleniyor |
 
 ## Bulunan ve düzeltilen sorunlar
@@ -66,5 +66,5 @@ Ekran görüntüleri HTML raporuna eklenir: `npx playwright show-report`.
 
 ## Bekleyenler
 
-- RBAC modalları ve 403 sayfası (PR #23) ile embedded mod (PR #27) merge edildikten sonra bu
-  iki ekran `screens.spec.ts` içindeki `SCREENS` listesine eklenip mockup 04 ve 05 ile karşılaştırılacak.
+- RBAC modalları ve 403 sayfası (PR #23) merge edildikten sonra `screens.spec.ts` içindeki `SCREENS`
+  listesine eklenip mockup 05 ile karşılaştırılacak.
