@@ -1,9 +1,8 @@
-import { act } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import type { Participant } from '@domain/entities/Participant';
 import { MAX_CHAT_MESSAGE_LENGTH } from '@domain/utils/validateChatMessage';
 import { useRoomChat } from '@presentation/features/chat/hooks/useRoomChat';
-import { renderHook, type TestRoot } from './support/reactTestRoot';
 
 const AUTHOR: Participant = {
   id: 'kerem-celik',
@@ -15,18 +14,16 @@ const AUTHOR: Participant = {
   hasVideo: false,
 };
 
-let mounted: TestRoot | null = null;
-
 function renderChat(initialRoom: string | null) {
-  const hook = renderHook((roomId: string | null) => useRoomChat(roomId, AUTHOR), initialRoom);
-  mounted = hook.root;
-  return hook;
+  const { result, rerender } = renderHook(
+    ({ roomId }: { roomId: string | null }) => useRoomChat(roomId, AUTHOR),
+    { initialProps: { roomId: initialRoom } },
+  );
+  return {
+    current: () => result.current,
+    rerender: (roomId: string | null) => rerender({ roomId }),
+  };
 }
-
-afterEach(() => {
-  mounted?.unmount();
-  mounted = null;
-});
 
 describe('useRoomChat', () => {
   it('loads the mock messages and pinned notes of the room', () => {

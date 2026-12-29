@@ -1,89 +1,64 @@
-import { act } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { MAX_CHAT_MESSAGE_LENGTH } from '@domain/utils/validateChatMessage';
 import { MessageComposer } from '@presentation/features/chat/components/MessageComposer';
 import type { ChatAction } from '@presentation/features/chat/hooks/useRoomChat';
-import { createTestRoot, type TestRoot } from './support/reactTestRoot';
-
-let root: TestRoot | null = null;
-
-afterEach(() => {
-  root?.unmount();
-  root = null;
-});
+import { renderWithProviders } from './support/renderWithProviders';
 
 function renderComposer(
   onSend: ChatAction = vi.fn(() => null),
   onPin: ChatAction = vi.fn(() => null),
 ) {
-  root = createTestRoot();
-  root.render(<MessageComposer onSend={onSend} onPin={onPin} />);
-  const { container } = root;
-  const input = container.querySelector<HTMLInputElement>('input[name="message"]');
-  const sendButton = container.querySelector<HTMLButtonElement>('button[type="submit"]');
-  const pinButton = container.querySelector<HTMLButtonElement>('button[type="button"]');
-  if (!input || !sendButton || !pinButton) {
-    throw new Error('Composer did not render its controls');
-  }
-  return { container, input, sendButton, pinButton, onSend, onPin };
-}
-
-/** Sets the value the way a user types it, so React's onChange fires. */
-function typeInto(input: HTMLInputElement, value: string) {
-  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-  act(() => {
-    setValue?.call(input, value);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-}
-
-function click(button: HTMLButtonElement) {
-  act(() => {
-    button.click();
-  });
+  renderWithProviders(<MessageComposer onSend={onSend} onPin={onPin} />);
+  return {
+    user: userEvent.setup(),
+    input: screen.getByRole('textbox', { name: 'Mesaj' }),
+    sendButton: screen.getByRole('button', { name: 'Mesajı gönder' }),
+    pinButton: screen.getByRole('button', { name: 'Taslağı not olarak sabitle' }),
+    onSend,
+    onPin,
+  };
 }
 
 describe('MessageComposer', () => {
-  it('disables both actions while the draft is blank', () => {
-    const { input, sendButton, pinButton } = renderComposer();
-    expect(sendButton.disabled).toBe(true);
-    expect(pinButton.disabled).toBe(true);
+  it('disables both actions while the draft is blank', async () => {
+    const { user, input, sendButton, pinButton } = renderComposer();
+    expect(sendButton).toBeDisabled();
+    expect(pinButton).toBeDisabled();
 
-    typeInto(input, '   ');
-    expect(sendButton.disabled).toBe(true);
+    await user.type(input, '   ');
+    expect(sendButton).toBeDisabled();
   });
 
-  it('sends the draft and clears the input on success', () => {
-    const { input, sendButton, onSend } = renderComposer();
-    typeInto(input, 'Merhaba ekip');
-    expect(sendButton.disabled).toBe(false);
-
-    click(sendButton);
+  it('sends the draft with Enter and clears the input', async () => {
+    const { user, input, onSend } = renderComposer();
+    await user.type(input, 'Merhaba ekip{Enter}');
 
     expect(onSend).toHaveBeenCalledWith('Merhaba ekip');
-    expect(input.value).toBe('');
+    expect(input).toHaveValue('');
   });
 
-  it('pins the draft instead of sending it', () => {
-    const { input, pinButton, onSend, onPin } = renderComposer();
-    typeInto(input, 'Demo cuma 14:00');
-
-    click(pinButton);
+  it('pins the draft instead of sending it', async () => {
+    const { user, input, pinButton, onSend, onPin } = renderComposer();
+    await user.type(input, 'Demo cuma 14:00');
+    await user.click(pinButton);
 
     expect(onPin).toHaveBeenCalledWith('Demo cuma 14:00');
     expect(onSend).not.toHaveBeenCalled();
-    expect(input.value).toBe('');
+    expect(input).toHaveValue('');
   });
 
-  it('keeps the draft and shows the length error when the message is too long', () => {
+  it('keeps the draft and shows the length error when the message is too long', async () => {
     const tooLong = 'a'.repeat(MAX_CHAT_MESSAGE_LENGTH + 1);
-    const rejectAsTooLong = vi.fn(() => 'messageTooLong' as const);
-    const { container, input, sendButton } = renderComposer(rejectAsTooLong);
-    typeInto(input, tooLong);
+    const { user, input, sendButton } = renderComposer(vi.fn(() => 'messageTooLong' as const));
+    await user.click(input);
+    await user.paste(tooLong);
+    await user.click(sendButton);
 
-    click(sendButton);
-
-    expect(input.value).toBe(tooLong);
-    expect(container.textContent).toContain(`${MAX_CHAT_MESSAGE_LENGTH}`);
+    expect(input).toHaveValue(tooLong);
+    expect(
+      screen.getByText(`Mesaj en fazla ${MAX_CHAT_MESSAGE_LENGTH} karakter olabilir.`),
+    ).toBeInTheDocument();
   });
 });
