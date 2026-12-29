@@ -35,6 +35,15 @@ const SCREENS: readonly Screen[] = [
       await expect(page.locator('.lc-participant-grid, .lc-call-stage').first()).toBeVisible();
     },
   },
+  {
+    // Mockup 04: the workspace embedded in a host portal, signed in through the host bridge.
+    name: 'embedded',
+    open: async (page) => {
+      await page.goto('/#/embedded');
+      await expect(page.locator('[data-host-portal="true"]')).toBeVisible();
+      await expect(page.locator('.lc-participant-grid, .lc-call-stage').first()).toBeVisible();
+    },
+  },
 ];
 
 for (const theme of THEMES) {
