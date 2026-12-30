@@ -44,6 +44,15 @@ const SCREENS: readonly Screen[] = [
       await expect(page.locator('.lc-participant-grid, .lc-call-stage').first()).toBeVisible();
     },
   },
+  {
+    // Mockup 05: the HTTP 403 page shown for a private room without RBAC permission.
+    name: 'forbidden',
+    open: async (page) => {
+      await signIn(page);
+      await page.goto('/#/forbidden?room=yonetim-kurulu');
+      await expect(page.locator('#lc-forbidden-heading')).toBeVisible();
+    },
+  },
 ];
 
 for (const theme of THEMES) {
