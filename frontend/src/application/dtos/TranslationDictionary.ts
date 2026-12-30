@@ -1,4 +1,6 @@
-export interface TranslationDictionary {
+import type { RoomAccessTranslationDictionary } from './RoomAccessTranslationDictionary';
+
+export interface TranslationDictionary extends RoomAccessTranslationDictionary {
   readonly 'common.brandName': string;
   readonly 'common.pageTitle': string;
   readonly 'common.theme.toLight': string;

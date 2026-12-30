@@ -5,6 +5,7 @@ import { ChatDrawer } from '@presentation/features/chat/components/ChatDrawer';
 import { MessageComposer } from '@presentation/features/chat/components/MessageComposer';
 import { useRoomChat } from '@presentation/features/chat/hooks/useRoomChat';
 import { ModerationMenu } from '@presentation/features/moderation/components/ModerationMenu';
+import { RoomAccessModals } from '@presentation/features/moderation/components/RoomAccessModals';
 import { CallStage } from '@presentation/features/workspace/components/CallStage';
 import { DirectCallModal } from '@presentation/features/workspace/components/DirectCallModal';
 import { IncomingCallBanner } from '@presentation/features/workspace/components/IncomingCallBanner';
@@ -23,7 +24,10 @@ export function WorkspacePage() {
   const {
     state,
     moderation,
+    roomAccess,
     directCall,
+    activeRoom,
+    activeRoomMembers,
     participantsByRoom,
     activeParticipants,
     roomLabel,
@@ -32,6 +36,8 @@ export function WorkspacePage() {
     isActiveRoomLocked,
     isSpotlight,
     handleCreateRoom,
+    handleSelectRoom,
+    handleSubmitCreateRoom,
     handleSelectDevice,
     handleLeave,
   } = useWorkspaceController();
@@ -74,11 +80,11 @@ export function WorkspacePage() {
         sidebarHeader={<RoomSidebarHeader onCreateRoom={handleCreateRoom} />}
         sidebar={
           <RoomSidebar
-            rooms={workspaceFixtures.rooms}
+            rooms={roomAccess.rooms}
             activeRoomId={state.activeRoomId}
             participantsByRoom={participantsByRoom}
             roomNameKeys={workspaceFixtures.roomNameKeys}
-            onSelectRoom={state.selectRoom}
+            onSelectRoom={handleSelectRoom}
             onStartDirectCall={directCall.startDirectCall}
             onPreviewIncomingCall={directCall.previewIncomingCall}
           />
@@ -93,6 +99,8 @@ export function WorkspacePage() {
             participantCount={activeParticipants.length}
             isSpotlight={isSpotlight}
             isRoomLocked={isActiveRoomLocked}
+            memberCount={activeRoom ? activeRoomMembers.length : undefined}
+            onOpenMembers={activeRoom ? roomAccess.openMembersModal : undefined}
           />
         }
         stage={
@@ -170,6 +178,20 @@ export function WorkspacePage() {
         session={directCall.incomingCall}
         onAccept={directCall.acceptIncomingCall}
         onDecline={directCall.declineIncomingCall}
+      />
+
+      <RoomAccessModals
+        activeRoom={activeRoom}
+        roomLabel={roomLabel}
+        members={activeRoomMembers}
+        isCreateRoomOpen={roomAccess.isCreateRoomOpen}
+        isMembersModalOpen={roomAccess.isMembersModalOpen}
+        onCloseCreateRoom={roomAccess.closeCreateRoom}
+        onCloseMembersModal={roomAccess.closeMembersModal}
+        onCreateRoom={handleSubmitCreateRoom}
+        onAddMember={roomAccess.handleAddMember}
+        onChangeMemberRole={roomAccess.handleChangeMemberRole}
+        onRemoveMember={roomAccess.handleRemoveMember}
       />
     </>
   );

@@ -1,4 +1,5 @@
-import { Hash, Phone, Volume2 } from 'lucide-react';
+import { Hash, Phone, Users, Volume2 } from 'lucide-react';
+import { Button } from 'truncgil-uxigl/core';
 import type { RoomKind } from '@domain/entities/Room';
 import { LocaleToggle, StatusBadge, ThemeToggle } from '@presentation/components/common';
 import { useTranslation } from '@presentation/hooks/useTranslation';
@@ -22,6 +23,8 @@ export interface WorkspaceHeaderProps {
   readonly participantCount: number;
   readonly isSpotlight: boolean;
   readonly isRoomLocked?: boolean;
+  readonly memberCount?: number;
+  readonly onOpenMembers?: () => void;
 }
 
 export function WorkspaceHeader({
@@ -30,6 +33,8 @@ export function WorkspaceHeader({
   participantCount,
   isSpotlight,
   isRoomLocked = false,
+  memberCount,
+  onOpenMembers,
 }: WorkspaceHeaderProps) {
   const { t } = useTranslation();
   const isTextChannel = roomKind === 'text';
@@ -64,6 +69,20 @@ export function WorkspaceHeader({
         ) : null}
         {isSpotlight ? (
           <StatusBadge variant="spotlight" size="sm" className="lc-header-spotlight" />
+        ) : null}
+        {onOpenMembers ? (
+          <Button
+            type="button"
+            variant="glass"
+            size="xs"
+            pill
+            leadingIcon={<Users size={13} aria-hidden="true" />}
+            badgeCount={memberCount}
+            aria-label={t('moderation.members.openButton')}
+            onClick={onOpenMembers}
+          >
+            {t('moderation.members.buttonLabel')}
+          </Button>
         ) : null}
         <LocaleToggle size="xs" />
         <ThemeToggle size="xs" />
