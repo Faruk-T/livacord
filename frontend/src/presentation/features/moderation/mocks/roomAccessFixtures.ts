@@ -47,7 +47,7 @@ export function createLocalAdminMember(): RoomMember {
   };
 }
 
-export function buildInitialModerationRooms(): Room[] {
+export function buildInitialRoomAccessRooms(): Room[] {
   return workspaceFixtures.rooms.map((room) => {
     if (room.id === 'architecture-review') {
       return { ...room, allowedRoles: ['admin', 'mentor', 'frontend'] };

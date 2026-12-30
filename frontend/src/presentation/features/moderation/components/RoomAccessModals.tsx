@@ -4,7 +4,7 @@ import type { CreateRoomInput, RoomMember, RoomMemberRole } from '@domain/entiti
 import { CreateRoomModal } from './CreateRoomModal';
 import { RoomMembersModal } from './RoomMembersModal';
 
-export interface RoomModerationModalsProps {
+export interface RoomAccessModalsProps {
   readonly activeRoom?: Room;
   readonly roomLabel?: string;
   readonly members: readonly RoomMember[];
@@ -18,7 +18,7 @@ export interface RoomModerationModalsProps {
   readonly onRemoveMember: (roomId: string, memberId: string) => void;
 }
 
-export function RoomModerationModals({
+export function RoomAccessModals({
   activeRoom,
   roomLabel,
   members,
@@ -30,7 +30,7 @@ export function RoomModerationModals({
   onAddMember,
   onChangeMemberRole,
   onRemoveMember,
-}: RoomModerationModalsProps) {
+}: RoomAccessModalsProps) {
   const activeRoomId = activeRoom?.id;
 
   const handleAdd = useCallback(

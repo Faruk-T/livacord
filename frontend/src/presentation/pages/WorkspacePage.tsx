@@ -5,7 +5,7 @@ import { ChatDrawer } from '@presentation/features/chat/components/ChatDrawer';
 import { MessageComposer } from '@presentation/features/chat/components/MessageComposer';
 import { useRoomChat } from '@presentation/features/chat/hooks/useRoomChat';
 import { ModerationMenu } from '@presentation/features/moderation/components/ModerationMenu';
-import { RoomModerationModals } from '@presentation/features/moderation/components/RoomModerationModals';
+import { RoomAccessModals } from '@presentation/features/moderation/components/RoomAccessModals';
 import { CallStage } from '@presentation/features/workspace/components/CallStage';
 import { DirectCallModal } from '@presentation/features/workspace/components/DirectCallModal';
 import { IncomingCallBanner } from '@presentation/features/workspace/components/IncomingCallBanner';
@@ -180,7 +180,7 @@ export function WorkspacePage() {
         onDecline={directCall.declineIncomingCall}
       />
 
-      <RoomModerationModals
+      <RoomAccessModals
         activeRoom={activeRoom}
         roomLabel={roomLabel}
         members={activeRoomMembers}
